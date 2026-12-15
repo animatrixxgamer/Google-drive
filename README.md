@@ -3,6 +3,36 @@
 Download a full Google Drive folder, including all subfolders, or one file, with one command.
 No clicking each file by hand.
 
+## Public link
+
+The site is live on Railway: <https://animx-downloader.up.railway.app/>
+
+The QR code on the site uses this address. It does not change between visits.
+
+## Deploy your own copy
+
+### Railway
+
+1. Push this folder to GitHub.
+2. Open <https://railway.app/new> and pick **Deploy from GitHub repo**.
+3. Choose the repo. Railway reads `Procfile` and runs `python server.py`.
+4. In **Settings → Networking**, press **Generate Domain**.
+5. Open the new link and press **[ ▦ QR CODE ]** to check that the QR code shows it.
+
+### Render
+
+The file `render.yaml` (a Render blueprint) sets the build and start commands.
+The free plan sleeps after 15 minutes with no visitors. The next visit takes about a minute to wake up.
+
+1. Push this folder to GitHub, branch `main`.
+2. Open <https://dashboard.render.com/blueprints> and press **New Blueprint Instance**.
+3. Connect your GitHub account and choose the repo `Google-drive`.
+4. Press **Apply**. Render reads `render.yaml`, installs `requirements.txt` and starts `python server.py`.
+5. Wait for the green **Live** mark. The link looks like `https://animx-downloader.onrender.com`.
+6. To use your own name, open the service → **Settings → Custom Domain**, add the domain, and copy the CNAME record to your DNS.
+
+No secrets or API keys are needed. The site stores no files.
+
 ## Website (easiest)
 
 1. Start the local website:
@@ -23,6 +53,7 @@ and a **Download** button. **Copy all links** and **Download CSV** export the wh
 A welcome popup shows the AnimX Tech WhatsApp and Telegram channels. The **[ QR CODE ]**
 button in the chip row shows a QR code for the site link. The page uses `qrcode.min.js`
 (qrcode-generator by Kazuhiko Arase, MIT License) to draw the QR code on your device.
+On localhost the QR code shows the local address. On a public link it shows that public address.
 
 ## Script
 
@@ -45,6 +76,7 @@ button in the chip row shows a QR code for the site link. The page uses `qrcode.
 
 The first run installs `gdown` (the download library) into a small private folder
 `~/.gdrive_downloader_venv` in your home folder. It needs internet for that.
+If `gdown` is already installed (for example from `requirements.txt` on Render), the script and the server use it directly.
 
 ## Good to know
 

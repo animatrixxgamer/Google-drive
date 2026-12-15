@@ -77,6 +77,9 @@ def file_name(file_id: str) -> str:
 
 def gdown_python() -> str:
     """Return a Python that has gdown, installing it into a private venv if needed."""
+    # Hosts like Render install gdown with requirements.txt. Use it if it is there.
+    if subprocess.run([sys.executable, "-c", "import gdown"], capture_output=True).returncode == 0:
+        return sys.executable
     py = str(VENV_DIR / ("Scripts/python.exe" if os.name == "nt" else "bin/python"))
     if not Path(py).exists():
         subprocess.run([sys.executable, "-m", "venv", str(VENV_DIR)], check=True)
