@@ -34,10 +34,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
-        if urlparse(self.path).path in ("/", "/index.html"):
-            body = (ROOT / "index.html").read_bytes()
+        path = urlparse(self.path).path
+        if path in ("/", "/index.html", "/qrcode.min.js"):
+            name = "index.html" if path != "/qrcode.min.js" else "qrcode.min.js"
+            ctype = "text/html" if name == "index.html" else "text/javascript"
+            body = (ROOT / name).read_bytes()
             self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", ctype + "; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)

@@ -78,6 +78,20 @@
     border-radius: 3px;
     letter-spacing: 0.08em;
   }
+  .chip-btn {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: rgba(0, 255, 157, 0.05);
+    border: 1px solid var(--line);
+    color: var(--green);
+    box-shadow: none;
+  }
+  .chip-btn:hover { background: rgba(0, 255, 157, 0.16); box-shadow: 0 0 14px rgba(0, 255, 157, 0.25); }
   .card {
     position: relative;
     overflow: hidden;
@@ -384,6 +398,33 @@
   }
   @keyframes sheen { to { background-position: -220% 0; } }
   .modal-join:hover { background: linear-gradient(90deg, rgba(0, 255, 157, 0.35), rgba(56, 232, 255, 0.28)); box-shadow: 0 0 26px rgba(0, 255, 157, 0.35); color: #fff; }
+  .modal-joins { display: flex; gap: 10px; flex-wrap: wrap; }
+  .modal-joins .modal-join { width: auto; flex: 1 1 190px; }
+  .modal-join.tg {
+    background: linear-gradient(90deg, rgba(56, 232, 255, 0.16), rgba(56, 232, 255, 0.3), rgba(56, 232, 255, 0.16));
+    border-color: var(--cyan);
+    color: var(--cyan);
+    animation: pulseCyan 2.2s ease-in-out infinite, sheen 3.2s linear infinite;
+  }
+  .modal-join.tg:hover { background: linear-gradient(90deg, rgba(56, 232, 255, 0.3), rgba(56, 232, 255, 0.5), rgba(56, 232, 255, 0.3)); box-shadow: 0 0 26px rgba(56, 232, 255, 0.4); color: #fff; }
+  @keyframes pulseCyan {
+    0%, 100% { box-shadow: 0 0 0 rgba(56, 232, 255, 0); }
+    50% { box-shadow: 0 0 22px rgba(56, 232, 255, 0.28); }
+  }
+  /* QR popup */
+  .qr-box { max-width: 360px; text-align: center; padding: 24px 22px 20px; }
+  .qr-box h2 { font-size: 20px; }
+  .qr-frame {
+    width: fit-content;
+    margin: 14px auto 10px;
+    padding: 10px;
+    background: #eafff5;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgba(0, 255, 157, 0.6), 0 0 32px rgba(0, 255, 157, 0.3);
+  }
+  .qr-frame svg { display: block; width: min(220px, 56vw); height: auto; }
+  .qr-url { color: var(--dim); font-size: 11.5px; word-break: break-all; margin: 0 0 12px; }
+  .qr-copy { width: 100%; }
   @keyframes pulse {
     0%, 100% { box-shadow: 0 0 0 rgba(0, 255, 157, 0); }
     50% { box-shadow: 0 0 22px rgba(0, 255, 157, 0.28); }
@@ -423,6 +464,7 @@
     <span class="chip">[ MEDIAFIRE ]</span>
     <span class="chip">[ MEGA ]</span>
     <span class="chip" id="clock">[ --:--:-- UTC ]</span>
+    <button id="qrBtn" class="chip chip-btn" type="button" title="Show a QR code for this site">[ ▦ QR CODE ]</button>
   </div>
 
   <div class="card" id="card">
@@ -498,11 +540,26 @@
       <b>⚠️ Disclaimer:</b> This channel is created only for entertainment and educational purposes. All information, methods, and tools shared here are for knowledge and awareness. We do not promote any illegal activities. We do not own all the anime images/clips used; all rights belong to their respective creators.
     </div>
 
-    <a class="modal-join" id="joinBtn" href="https://chat.whatsapp.com/Ej69fGXuPXa6DU8RrN3mJX" target="_blank" rel="noopener">Join AnimX Tech ▸</a>
+    <div class="modal-joins">
+      <a class="modal-join" id="joinBtn" href="https://chat.whatsapp.com/Ej69fGXuPXa6DU8RrN3mJX" target="_blank" rel="noopener">Join WhatsApp ▸</a>
+      <a class="modal-join tg" id="joinTg" href="https://t.me/animatrixxhub" target="_blank" rel="noopener">Join Telegram ▸</a>
+    </div>
     <button class="modal-skip" id="joinSkip" type="button">✕ Cancel and continue to the site</button>
   </div>
 </div>
 
+<div id="qrModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <div class="modal-box qr-box">
+    <button id="qrClose" class="modal-close" type="button" aria-label="Close">✕</button>
+    <div class="modal-kicker">// scan to open</div>
+    <h2 id="qrTitle">Scan the QR code</h2>
+    <div id="qrFrame" class="qr-frame" role="img" aria-label="QR code for this site"></div>
+    <p id="qrUrl" class="qr-url"></p>
+    <button id="qrCopy" class="ghost qr-copy" type="button">Copy site link</button>
+  </div>
+</div>
+
+<script src="qrcode.min.js"></script>
 <script>
   const form = document.getElementById('form');
   const linkInput = document.getElementById('link');
@@ -589,19 +646,23 @@
     errorEl.hidden = !text;
   }
 
-  function copyText(text) {
-    if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
-    }
+  function legacyCopy(text) {
     const area = document.createElement('textarea');
     area.value = text;
     area.style.position = 'fixed';
     area.style.opacity = '0';
     document.body.appendChild(area);
     area.select();
-    document.execCommand('copy');
+    const ok = document.execCommand('copy');
     area.remove();
-    return Promise.resolve();
+    return ok ? Promise.resolve() : Promise.reject(new Error('Copy failed'));
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(() => legacyCopy(text));
+    }
+    return legacyCopy(text);
   }
 
   function flash(button, text) {
@@ -755,10 +816,53 @@
 
   document.getElementById('joinClose').addEventListener('click', closeModal);
   document.getElementById('joinSkip').addEventListener('click', closeModal);
-  document.getElementById('joinBtn').addEventListener('click', () => setTimeout(closeModal, 400));
+  for (const id of ['joinBtn', 'joinTg']) {
+    document.getElementById(id).addEventListener('click', () => setTimeout(closeModal, 400));
+  }
   modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+
+  // QR popup for the site link
+  const qrModal = document.getElementById('qrModal');
+  const qrFrame = document.getElementById('qrFrame');
+  const qrUrlEl = document.getElementById('qrUrl');
+  let qrBuilt = false;
+
+  function siteUrl() { return location.href.split('#')[0].split('?')[0]; }
+  function openQr() {
+    if (!qrBuilt) {
+      const url = siteUrl();
+      qrUrlEl.textContent = url;
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        qrFrame.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+      } catch (err) {
+        qrFrame.textContent = 'Could not make the QR code.';
+      }
+      qrBuilt = true;
+    }
+    qrModal.hidden = false;
+    document.body.classList.add('locked');
+    document.getElementById('qrClose').focus();
+  }
+  function closeQr() {
+    qrModal.hidden = true;
+    document.body.classList.remove('locked');
+  }
+
+  document.getElementById('qrBtn').addEventListener('click', openQr);
+  document.getElementById('qrClose').addEventListener('click', closeQr);
+  document.getElementById('qrCopy').addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    copyText(siteUrl()).then(() => flash(button, 'Copied site link'), () => flash(button, 'Copy failed'));
+  });
+  qrModal.addEventListener('click', (event) => { if (event.target === qrModal) closeQr(); });
+
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !modal.hidden) closeModal();
+    if (event.key !== 'Escape') return;
+    if (!modal.hidden) closeModal();
+    if (!qrModal.hidden) closeQr();
   });
 
   if (!seen()) setTimeout(openModal, 700);

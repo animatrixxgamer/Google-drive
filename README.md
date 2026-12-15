@@ -20,6 +20,9 @@ No clicking each file by hand.
 
 You get a table of every file with its folder, a **Copy link** button, an **Open** button
 and a **Download** button. **Copy all links** and **Download CSV** export the whole list.
+A welcome popup shows the AnimX Tech WhatsApp and Telegram channels. The **[ QR CODE ]**
+button in the chip row shows a QR code for the site link. The page uses `qrcode.min.js`
+(qrcode-generator by Kazuhiko Arase, MIT License) to draw the QR code on your device.
 
 ## Script
 
