@@ -49,7 +49,9 @@ No secrets or API keys are needed. The site stores no files.
    - a MEGA link (opens on the MEGA page; MEGA has no direct link).
 
 You get a table of every file with its folder, a **Copy link** button, an **Open** button
-and a **Download** button. **Copy all links** and **Download CSV** export the whole list.
+and a **Download** button. **Copy all links** copies the whole list. **Download all** saves one
+text file (`animx-download-links.txt`) with the name, folder and link of every file.
+**Download CSV** saves the list as a spreadsheet file.
 A welcome popup shows the AnimX Tech WhatsApp and Telegram channels. The **[ QR CODE ]**
 button in the chip row shows a QR code for the site link. The page uses `qrcode.min.js`
 (qrcode-generator by Kazuhiko Arase, MIT License) to draw the QR code on your device.

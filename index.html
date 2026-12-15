@@ -483,6 +483,7 @@
       <span id="summary" class="summary"></span>
       <input id="filter" type="text" placeholder="filter by file or folder name" autocomplete="off">
       <button id="copyAll" class="ghost" type="button">Copy all links</button>
+      <button id="downloadAll" class="ghost" type="button" title="Save one text file with every download link">Download all</button>
       <button id="csv" class="ghost" type="button">Download CSV</button>
     </div>
     <div class="tablewrap">
@@ -776,6 +777,34 @@
     const button = event.currentTarget;
     await copyText(files.map(f => f.download).join('\n'));
     flash(button, 'Copied ' + files.length + ' links');
+  });
+
+  document.getElementById('downloadAll').addEventListener('click', (event) => {
+    const button = event.currentTarget;
+    const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+    const lines = [
+      'AnimX Tech // download links',
+      files.length + (files.length === 1 ? ' file' : ' files') + ' | made ' + stamp,
+      '',
+    ];
+    files.forEach((f, i) => {
+      lines.push('[' + (i + 1) + '] ' + (f.folder ? f.folder + ' / ' : '') + f.name);
+      if (f.host === 'mega') {
+        lines.push('    MEGA page (no direct link): ' + f.view);
+      } else {
+        lines.push('    Download: ' + f.download);
+        lines.push('    Open: ' + f.view);
+      }
+      lines.push('');
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'animx-download-links.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    flash(button, 'Saved ' + files.length + ' links');
   });
 
   document.getElementById('csv').addEventListener('click', () => {
