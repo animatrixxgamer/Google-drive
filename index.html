@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ANIMATRIX // DOWNLOADER</title>
+<title>AnimX Tech // Downloader</title>
 <style>
   :root {
     --bg: #04070a;
@@ -233,6 +233,135 @@
   footer .links a.tg { border-color: rgba(56, 232, 255, 0.45); }
   footer .links a.tg:hover { color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 232, 255, 0.22); }
   .copy { margin-top: 16px; color: #3f6156; font-size: 11px; letter-spacing: 0.06em; }
+  /* join popup */
+  body.locked { overflow: hidden; }
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(2, 6, 4, 0.78);
+    backdrop-filter: blur(6px);
+    animation: fade 0.25s ease;
+  }
+  .modal[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  .modal-box {
+    position: relative;
+    width: min(560px, 100%);
+    max-height: 88vh;
+    overflow: auto;
+    background: linear-gradient(180deg, #08130f 0%, #040a08 100%);
+    border: 1px solid rgba(0, 255, 157, 0.55);
+    border-radius: 10px;
+    padding: 26px 24px 20px;
+    box-shadow: 0 0 40px rgba(0, 255, 157, 0.18), 0 30px 80px rgba(0, 0, 0, 0.7);
+    animation: pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+  .modal-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 16px;
+    right: 16px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+  }
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: var(--dim);
+    border: 1px solid rgba(0, 255, 157, 0.25);
+    border-radius: 6px;
+    font-size: 16px;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: 0;
+    box-shadow: none;
+  }
+  .modal-close:hover { color: var(--red); border-color: var(--red); background: rgba(255, 77, 109, 0.1); box-shadow: 0 0 14px rgba(255, 77, 109, 0.25); }
+  .modal-kicker { color: var(--green); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 8px; }
+  .modal-box h2 { margin: 0 0 6px; font-size: clamp(20px, 5vw, 25px); letter-spacing: 0.02em; color: var(--text); text-shadow: 0 0 18px rgba(0, 255, 157, 0.45); }
+  .modal-pill {
+    display: inline-block;
+    color: var(--green);
+    border: 1px solid var(--line);
+    background: rgba(0, 255, 157, 0.06);
+    padding: 2px 9px;
+    border-radius: 3px;
+    font-size: 12px;
+    margin-bottom: 16px;
+  }
+  .modal-section { margin-bottom: 14px; }
+  .modal-label { color: var(--green); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 6px; }
+  .modal-offers { display: flex; flex-wrap: wrap; gap: 6px; }
+  .modal-offers span {
+    font-size: 12px;
+    color: var(--text);
+    border: 1px solid rgba(0, 255, 157, 0.22);
+    background: rgba(0, 255, 157, 0.04);
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+  .modal-text { color: var(--dim); font-size: 12.5px; line-height: 1.7; margin: 0; }
+  .modal-disclaimer {
+    border-left: 2px solid rgba(255, 209, 102, 0.5);
+    padding: 6px 10px;
+    background: rgba(255, 209, 102, 0.04);
+    font-size: 11px;
+    color: var(--dim);
+    line-height: 1.65;
+    margin: 14px 0 16px;
+  }
+  .modal-disclaimer b { color: var(--yellow); font-weight: 600; }
+  .modal-join {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+    background: linear-gradient(90deg, rgba(0, 255, 157, 0.22), rgba(56, 232, 255, 0.18));
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+  .modal-join:hover { background: linear-gradient(90deg, rgba(0, 255, 157, 0.35), rgba(56, 232, 255, 0.28)); box-shadow: 0 0 26px rgba(0, 255, 157, 0.35); color: #fff; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 rgba(0, 255, 157, 0); }
+    50% { box-shadow: 0 0 22px rgba(0, 255, 157, 0.28); }
+  }
+  .modal-skip {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 4px;
+    background: transparent;
+    border: 0;
+    color: var(--dim);
+    font-size: 12px;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .modal-skip:hover { color: var(--text); background: transparent; box-shadow: none; text-decoration: underline; }
   @media (max-width: 640px) {
     .wrap { padding: 20px 12px 44px; }
     .card { padding: 14px; }
@@ -242,8 +371,8 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="termline">root@animatrix:~$ <span class="cmd">./downloader --url</span><span class="caret">█</span></div>
-  <h1>ANIMATRIX<span class="slash">//</span>DOWNLOADER</h1>
+  <div class="termline">root@animx:~$ <span class="cmd">./downloader --url</span><span class="caret">█</span></div>
+  <h1>ANIMX TECH<span class="slash">//</span>DOWNLOADER</h1>
   <p class="sub">Paste a link. Get a download link for each file. <span class="dim">Drive folders, single files, MediaFire.</span></p>
   <div class="chips">
     <span class="chip">[ G-DRIVE ]</span>
@@ -288,19 +417,45 @@
   </section>
 
   <footer class="channels">
-    <div class="head">// channels · animatrix hub</div>
+    <div class="head">// channels · AnimX Tech</div>
     <p class="bio">
-      💻 Digital Skills &amp; Cyber Education<br>
-      📈 Ethical knowledge for smart earners<br>
-      🛡️ White-hat mindset only<br>
-      🚫 No scams
+      🚀 Welcome To AnimX Tech<br>
+      📚 Anime Memes • Tech Updates • AI Tools • Digital Tips • Anime Edits
     </p>
     <div class="links">
-      <a class="wa" href="https://chat.whatsapp.com/Ej69fGXuPXa6DU8RrN3mJX" target="_blank" rel="noopener">▸ WhatsApp channel</a>
+      <a class="wa" href="https://chat.whatsapp.com/Ej69fGXuPXa6DU8RrN3mJX" target="_blank" rel="noopener">▸ WhatsApp community</a>
       <a class="tg" href="https://t.me/animatrixxhub" target="_blank" rel="noopener">▸ Telegram channel</a>
     </div>
     <div class="copy">// files go straight from the host to you. this page stores nothing.</div>
   </footer>
+</div>
+
+<div id="joinModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="joinTitle">
+  <div class="modal-box">
+    <button id="joinClose" class="modal-close" type="button" aria-label="Close">✕</button>
+    <div class="modal-kicker">// community access</div>
+    <h2 id="joinTitle">🚀 Welcome To AnimX Tech</h2>
+    <div class="modal-pill">[ Our premium community ]</div>
+
+    <div class="modal-section">
+      <div class="modal-label">📚 What we offer</div>
+      <div class="modal-offers">
+        <span>Anime Memes</span><span>Tech Updates</span><span>AI Tools</span><span>Digital Tips</span><span>Anime Edits</span>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-label">🎯 Our mission</div>
+      <p class="modal-text">Bringing you the best of Anime culture and modern Technology in one place. Helping people learn smart digital skills while enjoying the anime world.</p>
+    </div>
+
+    <div class="modal-disclaimer">
+      <b>⚠️ Disclaimer:</b> This channel is created only for entertainment and educational purposes. All information, methods, and tools shared here are for knowledge and awareness. We do not promote any illegal activities. We do not own all the anime images/clips used; all rights belong to their respective creators.
+    </div>
+
+    <a class="modal-join" id="joinBtn" href="https://chat.whatsapp.com/Ej69fGXuPXa6DU8RrN3mJX" target="_blank" rel="noopener">Join AnimX Tech ▸</a>
+    <button class="modal-skip" id="joinSkip" type="button">✕ Cancel and continue to the site</button>
+  </div>
 </div>
 
 <script>
@@ -455,6 +610,37 @@
     a.click();
     URL.revokeObjectURL(url);
   });
+
+  // join popup: show once per browser session, X or Cancel closes it
+  const modal = document.getElementById('joinModal');
+  const SEEN_KEY = 'animx_welcome_seen';
+
+  function seen() {
+    try { return sessionStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
+  }
+  function markSeen() {
+    try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.classList.remove('locked');
+    markSeen();
+  }
+  function openModal() {
+    modal.hidden = false;
+    document.body.classList.add('locked');
+    document.getElementById('joinClose').focus();
+  }
+
+  document.getElementById('joinClose').addEventListener('click', closeModal);
+  document.getElementById('joinSkip').addEventListener('click', closeModal);
+  document.getElementById('joinBtn').addEventListener('click', () => setTimeout(closeModal, 400));
+  modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  if (!seen()) setTimeout(openModal, 700);
 </script>
 </body>
 </html>
