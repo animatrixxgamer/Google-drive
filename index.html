@@ -46,6 +46,7 @@
     pointer-events: none;
     z-index: 1;
   }
+  #matrix { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.24; pointer-events: none; }
   .wrap { position: relative; z-index: 2; max-width: 1040px; margin: 0 auto; padding: 28px 18px 56px; }
   .termline { color: var(--dim); font-size: 13px; margin-bottom: 10px; }
   .cmd { color: var(--green); }
@@ -57,6 +58,13 @@
     letter-spacing: 0.06em;
     color: var(--text);
     text-shadow: 0 0 18px rgba(0, 255, 157, 0.45);
+    animation: glitch 7s infinite;
+  }
+  @keyframes glitch {
+    0%, 90%, 100% { text-shadow: 0 0 18px rgba(0, 255, 157, 0.45); transform: none; }
+    91.5% { text-shadow: -2px 0 rgba(56, 232, 255, 0.8), 2px 0 rgba(255, 77, 109, 0.8), 0 0 18px rgba(0, 255, 157, 0.45); transform: translateX(1px) skewX(-1deg); }
+    93.5% { text-shadow: 2px 0 rgba(56, 232, 255, 0.8), -2px 0 rgba(255, 77, 109, 0.8), 0 0 18px rgba(0, 255, 157, 0.45); transform: translateX(-1px) skewX(1deg); }
+    95.5% { text-shadow: 0 0 18px rgba(0, 255, 157, 0.45); transform: none; }
   }
   h1 .slash { color: var(--green); margin: 0 4px; text-shadow: 0 0 14px rgba(0, 255, 157, 0.8); }
   .sub { color: var(--dim); margin: 0 0 14px; }
@@ -71,12 +79,27 @@
     letter-spacing: 0.08em;
   }
   .card {
+    position: relative;
+    overflow: hidden;
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 18px;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 255, 157, 0.03);
   }
+  .card.loading { border-color: rgba(0, 255, 157, 0.55); }
+  .card.loading::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 40%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), var(--cyan), transparent);
+    box-shadow: 0 0 10px rgba(0, 255, 157, 0.7);
+    animation: scan 1.15s linear infinite;
+  }
+  @keyframes scan { from { transform: translateX(-110%); } to { transform: translateX(270%); } }
   form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .prompt { color: var(--green); font-size: 18px; }
   input[type="text"] {
@@ -125,6 +148,19 @@
   button.ghost:hover { background: rgba(0, 255, 157, 0.08); box-shadow: none; }
   .status { margin-top: 12px; color: var(--green); min-height: 18px; font-size: 13px; }
   .status:not(:empty)::before { content: "> "; color: var(--dim); }
+  .status.loading::after {
+    content: "";
+    display: inline-block;
+    width: 1.4em;
+    text-align: left;
+    animation: dots 1.2s steps(4, end) infinite;
+  }
+  @keyframes dots {
+    0% { content: ""; }
+    25% { content: "."; }
+    50% { content: ".."; }
+    75% { content: "..."; }
+  }
   .error {
     margin-top: 12px;
     border: 1px solid rgba(255, 77, 109, 0.5);
@@ -165,6 +201,8 @@
   tbody td { padding: 9px 14px; border-bottom: 1px solid rgba(0, 255, 157, 0.08); vertical-align: top; }
   tbody tr:last-child td { border-bottom: 0; }
   tbody tr:hover { background: rgba(0, 255, 157, 0.05); }
+  tbody tr.rowin { animation: rowin 0.28s ease both; }
+  @keyframes rowin { from { opacity: 0; transform: translateY(5px); } }
   .folder { color: var(--dim); word-break: break-word; }
   .name { word-break: break-word; }
   .actions { white-space: nowrap; text-align: right; }
@@ -341,8 +379,10 @@
     font-size: 14px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    animation: pulse 2.2s ease-in-out infinite;
+    background-size: 220% 100%;
+    animation: pulse 2.2s ease-in-out infinite, sheen 3.2s linear infinite;
   }
+  @keyframes sheen { to { background-position: -220% 0; } }
   .modal-join:hover { background: linear-gradient(90deg, rgba(0, 255, 157, 0.35), rgba(56, 232, 255, 0.28)); box-shadow: 0 0 26px rgba(0, 255, 157, 0.35); color: #fff; }
   @keyframes pulse {
     0%, 100% { box-shadow: 0 0 0 rgba(0, 255, 157, 0); }
@@ -367,20 +407,25 @@
     .card { padding: 14px; }
     form button { width: 100%; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
 </style>
 </head>
 <body>
+<canvas id="matrix" aria-hidden="true"></canvas>
 <div class="wrap">
-  <div class="termline">root@animx:~$ <span class="cmd">./downloader --url</span><span class="caret">█</span></div>
+  <div class="termline">root@animx:~$ <span class="cmd" id="cmdText">./downloader --url</span><span class="caret">█</span></div>
   <h1>ANIMX TECH<span class="slash">//</span>DOWNLOADER</h1>
   <p class="sub">Paste a link. Get a download link for each file. <span class="dim">Drive folders, single files, MediaFire.</span></p>
   <div class="chips">
     <span class="chip">[ G-DRIVE ]</span>
     <span class="chip">[ MEDIAFIRE ]</span>
     <span class="chip">[ MEGA ]</span>
+    <span class="chip" id="clock">[ --:--:-- UTC ]</span>
   </div>
 
-  <div class="card">
+  <div class="card" id="card">
     <form id="form">
       <span class="prompt">$</span>
       <input id="link" type="text" autocomplete="off" spellcheck="false"
@@ -471,8 +516,74 @@
   const filterInput = document.getElementById('filter');
 
   let files = [];
+  const card = document.getElementById('card');
 
   function setStatus(text) { statusEl.textContent = text || ''; }
+
+  // live UTC clock in the chips row
+  const clockEl = document.getElementById('clock');
+  function tickClock() {
+    clockEl.textContent = '[ ' + new Date().toISOString().slice(11, 19) + ' UTC ]';
+  }
+  tickClock();
+  setInterval(tickClock, 1000);
+
+  // terminal typing for the header prompt
+  (function typeCommand() {
+    const cmdEl = document.getElementById('cmdText');
+    if (!cmdEl || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const text = './downloader --url';
+    cmdEl.textContent = '';
+    let i = 0;
+    const timer = setInterval(() => {
+      cmdEl.textContent = text.slice(0, ++i);
+      if (i >= text.length) clearInterval(timer);
+    }, 48);
+  })();
+
+  // live matrix rain behind the page
+  (function matrixRain() {
+    const canvas = document.getElementById('matrix');
+    if (!canvas || !canvas.getContext) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d');
+    const glyphs = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ01アニメX<>{}[]/\\$#@%&*+=?!;:';
+    const size = 16;
+    let cols = 0;
+    let drops = [];
+    let last = 0;
+
+    function setup() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      cols = Math.ceil(canvas.width / size);
+      drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -40));
+    }
+
+    function draw(now) {
+      requestAnimationFrame(draw);
+      if (now - last < 55) return;
+      last = now;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.font = '15px ui-monospace, monospace';
+      for (let c = 0; c < cols; c++) {
+        const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+        const x = c * size + 2;
+        const y = drops[c] * size;
+        ctx.fillStyle = Math.random() < 0.04 ? 'rgba(56, 232, 255, 0.95)' : 'rgba(0, 255, 157, 0.85)';
+        ctx.fillText(ch, x, y);
+        if (y > canvas.height && Math.random() > 0.975) drops[c] = 0;
+        drops[c]++;
+      }
+    }
+
+    setup();
+    window.addEventListener('resize', setup);
+    requestAnimationFrame(draw);
+  })();
   function showError(text) {
     errorEl.textContent = text;
     errorEl.hidden = !text;
@@ -515,8 +626,12 @@
       !query || f.name.toLowerCase().includes(query) || f.folder.toLowerCase().includes(query)
     );
     rowsEl.replaceChildren();
-    for (const file of shown) {
+    shown.forEach((file, index) => {
       const tr = document.createElement('tr');
+      if (index < 18) {
+        tr.className = 'rowin';
+        tr.style.animationDelay = (index * 28) + 'ms';
+      }
 
       const folderTd = document.createElement('td');
       folderTd.className = 'folder';
@@ -549,7 +664,7 @@
 
       tr.append(folderTd, nameTd, actionsTd);
       rowsEl.appendChild(tr);
-    }
+    });
     emptyEl.hidden = shown.length > 0;
   }
 
@@ -561,7 +676,9 @@
     showError('');
     results.hidden = true;
     submitBtn.disabled = true;
-    setStatus('reading the link. large folders can take a minute...');
+    card.classList.add('loading');
+    statusEl.classList.add('loading');
+    setStatus('reading the link. large folders can take a minute');
 
     try {
       const response = await fetch('/api/list', {
@@ -579,11 +696,15 @@
       filterInput.value = '';
       render();
       results.hidden = false;
+      statusEl.classList.remove('loading');
       setStatus('done. ' + files.length + (files.length === 1 ? ' link' : ' links') + ' ready.');
     } catch (err) {
+      statusEl.classList.remove('loading');
       setStatus('');
       showError(err.message);
     } finally {
+      card.classList.remove('loading');
+      statusEl.classList.remove('loading');
       submitBtn.disabled = false;
     }
   });
