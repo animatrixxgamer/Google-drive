@@ -3,133 +3,238 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drive download links</title>
+<title>ANIMATRIX // DOWNLOADER</title>
 <style>
   :root {
-    --bg: #f6f7f9;
-    --card: #ffffff;
-    --text: #1c1f23;
-    --muted: #6b7280;
-    --line: #e5e7eb;
-    --accent: #1a73e8;
-    --accent-dark: #1557b0;
-    --error-bg: #fdecec;
-    --error-text: #a12622;
+    --bg: #04070a;
+    --panel: rgba(8, 16, 13, 0.9);
+    --line: rgba(0, 255, 157, 0.22);
+    --green: #00ff9d;
+    --cyan: #38e8ff;
+    --text: #d7ffe9;
+    --dim: #6f8f83;
+    --red: #ff4d6d;
+    --yellow: #ffd166;
   }
   * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    font: 14px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
   }
-  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 24px; }
-  .card {
-    background: var(--card);
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(0, 255, 157, 0.13), transparent 70%),
+      radial-gradient(700px 500px at 100% 0%, rgba(56, 232, 255, 0.08), transparent 70%),
+      linear-gradient(rgba(0, 255, 157, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 157, 0.04) 1px, transparent 1px);
+    background-size: auto, auto, 32px 32px, 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .wrap { position: relative; z-index: 2; max-width: 1040px; margin: 0 auto; padding: 28px 18px 56px; }
+  .termline { color: var(--dim); font-size: 13px; margin-bottom: 10px; }
+  .cmd { color: var(--green); }
+  .caret { color: var(--green); margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  h1 {
+    font-size: clamp(22px, 4.6vw, 34px);
+    margin: 0 0 8px;
+    letter-spacing: 0.06em;
+    color: var(--text);
+    text-shadow: 0 0 18px rgba(0, 255, 157, 0.45);
+  }
+  h1 .slash { color: var(--green); margin: 0 4px; text-shadow: 0 0 14px rgba(0, 255, 157, 0.8); }
+  .sub { color: var(--dim); margin: 0 0 14px; }
+  .sub .dim { color: var(--green); opacity: 0.85; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; font-size: 12px; }
+  .chip {
+    color: var(--green);
     border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 20px;
+    background: rgba(0, 255, 157, 0.05);
+    padding: 2px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.08em;
   }
-  form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 255, 157, 0.03);
+  }
+  form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .prompt { color: var(--green); font-size: 18px; }
   input[type="text"] {
     flex: 1 1 320px;
     min-width: 0;
-    padding: 11px 13px;
-    border: 1px solid #cfd4dc;
-    border-radius: 8px;
-    font-size: 15px;
-    background: #fff;
+    padding: 11px 12px;
+    background: #030a08;
     color: var(--text);
+    border: 1px solid rgba(0, 255, 157, 0.28);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 14px;
+    caret-color: var(--green);
   }
-  input[type="text"]:focus { outline: 2px solid #c6dafc; border-color: var(--accent); }
+  input[type="text"]::placeholder { color: #3f6156; }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(0, 255, 157, 0.12), 0 0 18px rgba(0, 255, 157, 0.18);
+  }
   button {
     font: inherit;
-    border-radius: 8px;
-    border: 1px solid transparent;
+    font-size: 13px;
+    letter-spacing: 0.06em;
     cursor: pointer;
     padding: 10px 16px;
-    background: var(--accent);
-    color: #fff;
+    border-radius: 4px;
+    border: 1px solid var(--green);
+    background: rgba(0, 255, 157, 0.12);
+    color: var(--green);
     font-weight: 600;
+    text-transform: uppercase;
   }
-  button:hover { background: var(--accent-dark); }
-  button:disabled { opacity: .6; cursor: default; }
+  button:hover { background: rgba(0, 255, 157, 0.22); box-shadow: 0 0 16px rgba(0, 255, 157, 0.25); }
+  button:disabled { opacity: 0.55; cursor: default; box-shadow: none; }
   button.ghost {
-    background: #fff;
+    background: transparent;
     color: var(--text);
-    border-color: #cfd4dc;
+    border-color: rgba(0, 255, 157, 0.28);
     font-weight: 500;
-    padding: 8px 12px;
+    padding: 7px 11px;
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0;
   }
-  button.ghost:hover { background: #f3f4f6; }
-  .status { margin-top: 14px; color: var(--muted); min-height: 20px; }
+  button.ghost:hover { background: rgba(0, 255, 157, 0.08); box-shadow: none; }
+  .status { margin-top: 12px; color: var(--green); min-height: 18px; font-size: 13px; }
+  .status:not(:empty)::before { content: "> "; color: var(--dim); }
   .error {
-    margin-top: 14px;
-    background: var(--error-bg);
-    color: var(--error-text);
-    border-radius: 8px;
+    margin-top: 12px;
+    border: 1px solid rgba(255, 77, 109, 0.5);
+    background: rgba(255, 77, 109, 0.08);
+    color: #ffb3c0;
+    border-radius: 4px;
     padding: 10px 12px;
+    white-space: pre-wrap;
+    font-size: 13px;
   }
-  .results { margin-top: 22px; }
-  .toolbar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-  .toolbar input { flex: 1 1 220px; padding: 8px 11px; }
-  .summary { color: var(--muted); font-size: 14px; margin-right: auto; }
+  .error::before { content: "! error: "; color: var(--red); font-weight: 700; }
+  .results { margin-top: 24px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .toolbar input { flex: 1 1 200px; padding: 8px 10px; font-size: 13px; }
+  .summary { color: var(--green); font-size: 13px; margin-right: auto; }
+  .summary:not(:empty)::before { content: "// "; color: var(--dim); }
   .tablewrap {
-    background: var(--card);
+    background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 8px;
     overflow: auto;
     max-height: 65vh;
   }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
   thead th {
     position: sticky;
     top: 0;
-    background: #f9fafb;
+    background: #07120e;
     text-align: left;
-    font-weight: 600;
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: .04em;
     padding: 10px 14px;
     border-bottom: 1px solid var(--line);
     white-space: nowrap;
   }
-  tbody td { padding: 9px 14px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid rgba(0, 255, 157, 0.08); vertical-align: top; }
   tbody tr:last-child td { border-bottom: 0; }
-  tbody tr:hover { background: #fafbfc; }
-  .folder { color: var(--muted); font-size: 13px; word-break: break-word; }
+  tbody tr:hover { background: rgba(0, 255, 157, 0.05); }
+  .folder { color: var(--dim); word-break: break-word; }
   .name { word-break: break-word; }
   .actions { white-space: nowrap; text-align: right; }
   .actions a, .actions button {
-    font-size: 13px;
-    padding: 5px 9px;
+    font-size: 12px;
+    padding: 4px 9px;
     margin-left: 4px;
-    border-radius: 6px;
+    border-radius: 3px;
+    text-decoration: none;
+    line-height: 1.5;
   }
   .actions a {
-    color: var(--accent);
-    text-decoration: none;
-    border: 1px solid #cfd4dc;
-    background: #fff;
+    color: var(--cyan);
+    border: 1px solid rgba(56, 232, 255, 0.35);
+    background: transparent;
+    display: inline-block;
   }
-  .actions a:hover { background: #f3f4f6; }
-  .actions button { background: #fff; color: var(--text); border: 1px solid #cfd4dc; font-weight: 500; }
-  .actions button:hover { background: #f3f4f6; }
-  .empty { padding: 28px; text-align: center; color: var(--muted); }
-  .note { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  .actions a:hover { background: rgba(56, 232, 255, 0.1); }
+  .actions a.dl { color: var(--green); border-color: rgba(0, 255, 157, 0.45); }
+  .actions a.dl:hover { background: rgba(0, 255, 157, 0.12); box-shadow: 0 0 12px rgba(0, 255, 157, 0.2); }
+  .actions button {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(0, 255, 157, 0.28);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+  }
+  .actions button:hover { background: rgba(0, 255, 157, 0.08); box-shadow: none; }
+  .empty { padding: 26px; text-align: center; color: var(--dim); }
+  .tag {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--yellow);
+    border: 1px solid rgba(255, 209, 102, 0.4);
+    padding: 0 5px;
+    border-radius: 3px;
+    vertical-align: middle;
+  }
+  .note { margin-top: 14px; color: var(--dim); font-size: 12px; line-height: 1.75; }
   .note strong { color: var(--text); font-weight: 600; }
+  .note code { color: var(--green); }
+  footer.channels {
+    margin-top: 30px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  footer .head { color: var(--green); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 8px; }
+  footer .bio { color: var(--dim); font-size: 13px; line-height: 1.85; margin: 0 0 14px; }
+  footer .links { display: flex; gap: 10px; flex-wrap: wrap; }
+  footer .links a {
+    color: var(--text);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 8px 12px;
+    font-size: 13px;
+    background: rgba(0, 255, 157, 0.04);
+  }
+  footer .links a.wa { border-color: rgba(37, 211, 102, 0.45); }
+  footer .links a.wa:hover { color: #25d366; border-color: #25d366; box-shadow: 0 0 14px rgba(37, 211, 102, 0.22); }
+  footer .links a.tg { border-color: rgba(56, 232, 255, 0.45); }
+  footer .links a.tg:hover { color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 232, 255, 0.22); }
+  .copy { margin-top: 16px; color: #3f6156; font-size: 11px; letter-spacing: 0.06em; }
   @media (max-width: 640px) {
-    .wrap { padding: 20px 12px 48px; }
+    .wrap { padding: 20px 12px 44px; }
     .card { padding: 14px; }
     form button { width: 100%; }
   }
@@ -137,14 +242,21 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Google Drive → download links</h1>
-  <p class="sub">Paste a folder link or a file link. Get one download link for each file, including files in subfolders.</p>
+  <div class="termline">root@animatrix:~$ <span class="cmd">./downloader --url</span><span class="caret">█</span></div>
+  <h1>ANIMATRIX<span class="slash">//</span>DOWNLOADER</h1>
+  <p class="sub">Paste a link. Get a download link for each file. <span class="dim">Drive folders, single files, MediaFire.</span></p>
+  <div class="chips">
+    <span class="chip">[ G-DRIVE ]</span>
+    <span class="chip">[ MEDIAFIRE ]</span>
+    <span class="chip">[ MEGA ]</span>
+  </div>
 
   <div class="card">
     <form id="form">
+      <span class="prompt">$</span>
       <input id="link" type="text" autocomplete="off" spellcheck="false"
-             placeholder="https://drive.google.com/drive/folders/XXXXXXXXXXXX or .../file/d/XXXXXXXXXXXX/view">
-      <button id="submit" type="submit">Get links</button>
+             placeholder="https://drive.google.com/...  |  mediafire.com/file/...  |  mega.nz/file/...">
+      <button id="submit" type="submit">Run ▸</button>
     </form>
     <div id="status" class="status"></div>
     <div id="error" class="error" hidden></div>
@@ -153,7 +265,7 @@
   <section id="results" class="results" hidden>
     <div class="toolbar">
       <span id="summary" class="summary"></span>
-      <input id="filter" type="text" placeholder="Filter by file or folder name" autocomplete="off">
+      <input id="filter" type="text" placeholder="filter by file or folder name" autocomplete="off">
       <button id="copyAll" class="ghost" type="button">Copy all links</button>
       <button id="csv" class="ghost" type="button">Download CSV</button>
     </div>
@@ -166,12 +278,29 @@
       </table>
       <div id="empty" class="empty" hidden>No files match the filter.</div>
     </div>
-    <p class="note">
-      <strong>Private folder or file?</strong> It must be shared as "Anyone with the link".
-      For your own private items, use the script <code>gdrive_download.py</code> with <code>--browser chrome</code>.
-      Very large files may show a Google warning page: click "Download anyway".
-    </p>
+    <div class="note">
+      <strong>Private Drive folder or file?</strong> Share it as "Anyone with the link", or use the script
+      <code>gdrive_download.py</code> with <code>--browser chrome</code>.<br>
+      <strong>MediaFire:</strong> the direct link is made when you press RUN. If a link stops working, press RUN again.<br>
+      <strong>MEGA:</strong> MEGA files open on the MEGA page. MEGA has no direct link to copy.<br>
+      <strong>Large Drive files:</strong> Google may show a warning page. Click "Download anyway".
+    </div>
   </section>
+
+  <footer class="channels">
+    <div class="head">// channels · animatrix hub</div>
+    <p class="bio">
+      💻 Digital Skills &amp; Cyber Education<br>
+      📈 Ethical knowledge for smart earners<br>
+      🛡️ White-hat mindset only<br>
+      🚫 No scams
+    </p>
+    <div class="links">
+      <a class="wa" href="https://chat.whatsapp.com/Ej69fGXuPXa6DU8RrN3mJX" target="_blank" rel="noopener">▸ WhatsApp channel</a>
+      <a class="tg" href="https://t.me/animatrixxhub" target="_blank" rel="noopener">▸ Telegram channel</a>
+    </div>
+    <div class="copy">// files go straight from the host to you. this page stores nothing.</div>
+  </footer>
 </div>
 
 <script>
@@ -215,6 +344,16 @@
     setTimeout(() => { button.textContent = old; }, 1200);
   }
 
+  function makeLink(href, text, extraClass) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = text;
+    if (extraClass) a.className = extraClass;
+    return a;
+  }
+
   function render() {
     const query = filterInput.value.trim().toLowerCase();
     const shown = files.filter(f =>
@@ -242,17 +381,17 @@
         copyText(file.download).then(() => flash(copyBtn, 'Copied'));
       });
 
-      const openLink = document.createElement('a');
-      openLink.href = file.view;
-      openLink.target = '_blank';
-      openLink.rel = 'noopener';
-      openLink.textContent = 'Open';
+      actionsTd.append(copyBtn, makeLink(file.view, 'Open'));
 
-      const dlLink = document.createElement('a');
-      dlLink.href = '/api/download?id=' + encodeURIComponent(file.id);
-      dlLink.textContent = 'Download';
+      if (file.host === 'mega') {
+        const tag = document.createElement('span');
+        tag.className = 'tag';
+        tag.textContent = 'MEGA page';
+        nameTd.appendChild(tag);
+      } else {
+        actionsTd.append(makeLink(file.download, 'Download', 'dl'));
+      }
 
-      actionsTd.append(copyBtn, openLink, dlLink);
       tr.append(folderTd, nameTd, actionsTd);
       rowsEl.appendChild(tr);
     }
@@ -267,7 +406,7 @@
     showError('');
     results.hidden = true;
     submitBtn.disabled = true;
-    setStatus('Reading the link. Large folders can take a minute…');
+    setStatus('reading the link. large folders can take a minute...');
 
     try {
       const response = await fetch('/api/list', {
@@ -285,7 +424,7 @@
       filterInput.value = '';
       render();
       results.hidden = false;
-      setStatus('');
+      setStatus('done. ' + files.length + (files.length === 1 ? ' link' : ' links') + ' ready.');
     } catch (err) {
       setStatus('');
       showError(err.message);
@@ -304,9 +443,9 @@
 
   document.getElementById('csv').addEventListener('click', () => {
     const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
-    const lines = ['folder,file,download_link'];
+    const lines = ['folder,file,source,download_link'];
     for (const f of files) {
-      lines.push([f.folder, f.name, f.download].map(quote).join(','));
+      lines.push([f.folder, f.name, f.host, f.download].map(quote).join(','));
     }
     const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);

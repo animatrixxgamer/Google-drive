@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 
-from drive import drive_target, gdown_python
+from hosts import drive_target, gdown_python
 
 BROWSERS = ["brave", "chrome", "chromium", "edge", "firefox", "opera", "safari", "vivaldi", "whale"]
 

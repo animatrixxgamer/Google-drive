@@ -12,7 +12,11 @@ No clicking each file by hand.
    ```
 
 2. Open `http://localhost:3000` in your browser.
-3. Paste a Drive folder link or a file link and click **Get links**.
+3. Paste a link and click **Run**:
+   - a Google Drive folder link (all files, subfolders included),
+   - a Google Drive file link,
+   - a MediaFire file link (the site gets the direct link for you),
+   - a MEGA link (opens on the MEGA page; MEGA has no direct link).
 
 You get a table of every file with its folder, a **Copy link** button, an **Open** button
 and a **Download** button. **Copy all links** and **Download CSV** export the whole list.
