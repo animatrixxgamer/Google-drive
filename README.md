@@ -1,1 +1,63 @@
-# Google-drive
+# Google Drive folder downloader
+
+Download a full Google Drive folder, including all subfolders, with one command.
+No clicking each file by hand.
+
+## Website (easiest)
+
+1. Start the local website:
+
+   ```
+   python server.py
+   ```
+
+2. Open `http://localhost:3000` in your browser.
+3. Paste the Drive folder link and click **Get links**.
+
+You get a table of every file with its folder, a **Copy link** button, an **Open** button
+and a **Download** button. **Copy all links** and **Download CSV** export the whole list.
+
+## Script
+
+1. In Google Drive, open the course folder. Copy the address from the browser. It looks like:
+   `https://drive.google.com/drive/folders/XXXXXXXXXXXX`
+2. Run the script with that link (Python 3.10 or newer):
+
+   ```
+   python gdrive_download.py "https://drive.google.com/drive/folders/XXXXXXXXXXXX"
+   ```
+
+   The whole folder goes into the current directory, with the same folder names as on Drive.
+3. To choose where it goes:
+
+   ```
+   python gdrive_download.py "https://drive.google.com/drive/folders/XXXXXXXXXXXX" -o "D:\Courses"
+   ```
+
+The first run installs `gdown` (the download library) into a small private folder
+`~/.gdrive_downloader_venv` in your home folder. It needs internet for that.
+
+## Good to know
+
+- **Stop and continue:** stop the download at any time. Run the same command again.
+  Finished files are skipped and partial files resume.
+- **Folder shared with a link:** the folder must be shared as "Anyone with the link"
+  (Viewer is enough).
+- **Private folder (your own account has access):** add your browser name, for example
+  `--browser chrome` (or `edge`, `firefox`, `brave`...). This reads your Google login
+  cookie from that browser. Log in to Google in that browser first.
+- **Big courses:** Google may say "Too many users have viewed or downloaded this file".
+  That is a Google quota limit. Wait and run the same command again.
+- **Very large folders (many GB) with quota problems:** rclone or Google Drive for
+  Desktop (sync) can be steadier. See below.
+
+## No-code alternative
+
+Install **Google Drive for Desktop**, open the shared folder link, click
+"Add shortcut to Drive", then let Drive sync the folder to your computer.
+
+## Run help
+
+```
+python gdrive_download.py --help
+```

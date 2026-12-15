@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drive folder links</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --text: #1c1f23;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #1a73e8;
+    --accent-dark: #1557b0;
+    --error-bg: #fdecec;
+    --error-text: #a12622;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  form { display: flex; gap: 10px; flex-wrap: wrap; }
+  input[type="text"] {
+    flex: 1 1 320px;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid #cfd4dc;
+    border-radius: 8px;
+    font-size: 15px;
+    background: #fff;
+    color: var(--text);
+  }
+  input[type="text"]:focus { outline: 2px solid #c6dafc; border-color: var(--accent); }
+  button {
+    font: inherit;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  button:hover { background: var(--accent-dark); }
+  button:disabled { opacity: .6; cursor: default; }
+  button.ghost {
+    background: #fff;
+    color: var(--text);
+    border-color: #cfd4dc;
+    font-weight: 500;
+    padding: 8px 12px;
+  }
+  button.ghost:hover { background: #f3f4f6; }
+  .status { margin-top: 14px; color: var(--muted); min-height: 20px; }
+  .error {
+    margin-top: 14px;
+    background: var(--error-bg);
+    color: var(--error-text);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .results { margin-top: 22px; }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .toolbar input { flex: 1 1 220px; padding: 8px 11px; }
+  .summary { color: var(--muted); font-size: 14px; margin-right: auto; }
+  .tablewrap {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: auto;
+    max-height: 65vh;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #f9fafb;
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #fafbfc; }
+  .folder { color: var(--muted); font-size: 13px; word-break: break-word; }
+  .name { word-break: break-word; }
+  .actions { white-space: nowrap; text-align: right; }
+  .actions a, .actions button {
+    font-size: 13px;
+    padding: 5px 9px;
+    margin-left: 4px;
+    border-radius: 6px;
+  }
+  .actions a {
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid #cfd4dc;
+    background: #fff;
+  }
+  .actions a:hover { background: #f3f4f6; }
+  .actions button { background: #fff; color: var(--text); border: 1px solid #cfd4dc; font-weight: 500; }
+  .actions button:hover { background: #f3f4f6; }
+  .empty { padding: 28px; text-align: center; color: var(--muted); }
+  .note { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  .note strong { color: var(--text); font-weight: 600; }
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 12px 48px; }
+    .card { padding: 14px; }
+    form button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Google Drive folder → download links</h1>
+  <p class="sub">Paste a folder link. Get one download link for each file, including files in subfolders.</p>
+
+  <div class="card">
+    <form id="form">
+      <input id="link" type="text" autocomplete="off" spellcheck="false"
+             placeholder="https://drive.google.com/drive/folders/XXXXXXXXXXXX">
+      <button id="submit" type="submit">Get links</button>
+    </form>
+    <div id="status" class="status"></div>
+    <div id="error" class="error" hidden></div>
+  </div>
+
+  <section id="results" class="results" hidden>
+    <div class="toolbar">
+      <span id="summary" class="summary"></span>
+      <input id="filter" type="text" placeholder="Filter by file or folder name" autocomplete="off">
+      <button id="copyAll" class="ghost" type="button">Copy all links</button>
+      <button id="csv" class="ghost" type="button">Download CSV</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Folder</th><th>File</th><th style="text-align:right">Links</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div id="empty" class="empty" hidden>No files match the filter.</div>
+    </div>
+    <p class="note">
+      <strong>Private folder?</strong> The folder must be shared as "Anyone with the link".
+      For your own private folder, use the script <code>gdrive_download.py</code> with <code>--browser chrome</code>.
+      Very large files may show a Google warning page: click "Download anyway".
+    </p>
+  </section>
+</div>
+
+<script>
+  const form = document.getElementById('form');
+  const linkInput = document.getElementById('link');
+  const submitBtn = document.getElementById('submit');
+  const statusEl = document.getElementById('status');
+  const errorEl = document.getElementById('error');
+  const results = document.getElementById('results');
+  const rowsEl = document.getElementById('rows');
+  const emptyEl = document.getElementById('empty');
+  const summaryEl = document.getElementById('summary');
+  const filterInput = document.getElementById('filter');
+
+  let files = [];
+
+  function setStatus(text) { statusEl.textContent = text || ''; }
+  function showError(text) {
+    errorEl.textContent = text;
+    errorEl.hidden = !text;
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+    return Promise.resolve();
+  }
+
+  function flash(button, text) {
+    const old = button.textContent;
+    button.textContent = text;
+    setTimeout(() => { button.textContent = old; }, 1200);
+  }
+
+  function render() {
+    const query = filterInput.value.trim().toLowerCase();
+    const shown = files.filter(f =>
+      !query || f.name.toLowerCase().includes(query) || f.folder.toLowerCase().includes(query)
+    );
+    rowsEl.replaceChildren();
+    for (const file of shown) {
+      const tr = document.createElement('tr');
+
+      const folderTd = document.createElement('td');
+      folderTd.className = 'folder';
+      folderTd.textContent = file.folder || '—';
+
+      const nameTd = document.createElement('td');
+      nameTd.className = 'name';
+      nameTd.textContent = file.name;
+
+      const actionsTd = document.createElement('td');
+      actionsTd.className = 'actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.textContent = 'Copy link';
+      copyBtn.addEventListener('click', () => {
+        copyText(file.download).then(() => flash(copyBtn, 'Copied'));
+      });
+
+      const openLink = document.createElement('a');
+      openLink.href = file.view;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener';
+      openLink.textContent = 'Open';
+
+      const dlLink = document.createElement('a');
+      dlLink.href = '/api/download?id=' + encodeURIComponent(file.id);
+      dlLink.textContent = 'Download';
+
+      actionsTd.append(copyBtn, openLink, dlLink);
+      tr.append(folderTd, nameTd, actionsTd);
+      rowsEl.appendChild(tr);
+    }
+    emptyEl.hidden = shown.length > 0;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const link = linkInput.value.trim();
+    if (!link) { linkInput.focus(); return; }
+
+    showError('');
+    results.hidden = true;
+    submitBtn.disabled = true;
+    setStatus('Reading the folder. Large folders can take a minute…');
+
+    try {
+      const response = await fetch('/api/list', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ link }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Something went wrong.');
+
+      files = data.files;
+      const folders = new Set(files.map(f => f.folder).filter(Boolean));
+      summaryEl.textContent = files.length + (files.length === 1 ? ' file' : ' files') +
+        ' in ' + folders.size + (folders.size === 1 ? ' folder' : ' folders');
+      filterInput.value = '';
+      render();
+      results.hidden = false;
+      setStatus('');
+    } catch (err) {
+      setStatus('');
+      showError(err.message);
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  filterInput.addEventListener('input', render);
+
+  document.getElementById('copyAll').addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    await copyText(files.map(f => f.download).join('\n'));
+    flash(button, 'Copied ' + files.length + ' links');
+  });
+
+  document.getElementById('csv').addEventListener('click', () => {
+    const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
+    const lines = ['folder,file,download_link'];
+    for (const f of files) {
+      lines.push([f.folder, f.name, f.download].map(quote).join(','));
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'drive-links.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+</script>
+</body>
+</html>
