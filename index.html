@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drive folder links</title>
+<title>Drive download links</title>
 <style>
   :root {
     --bg: #f6f7f9;
@@ -137,13 +137,13 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Google Drive folder → download links</h1>
-  <p class="sub">Paste a folder link. Get one download link for each file, including files in subfolders.</p>
+  <h1>Google Drive → download links</h1>
+  <p class="sub">Paste a folder link or a file link. Get one download link for each file, including files in subfolders.</p>
 
   <div class="card">
     <form id="form">
       <input id="link" type="text" autocomplete="off" spellcheck="false"
-             placeholder="https://drive.google.com/drive/folders/XXXXXXXXXXXX">
+             placeholder="https://drive.google.com/drive/folders/XXXXXXXXXXXX or .../file/d/XXXXXXXXXXXX/view">
       <button id="submit" type="submit">Get links</button>
     </form>
     <div id="status" class="status"></div>
@@ -167,8 +167,8 @@
       <div id="empty" class="empty" hidden>No files match the filter.</div>
     </div>
     <p class="note">
-      <strong>Private folder?</strong> The folder must be shared as "Anyone with the link".
-      For your own private folder, use the script <code>gdrive_download.py</code> with <code>--browser chrome</code>.
+      <strong>Private folder or file?</strong> It must be shared as "Anyone with the link".
+      For your own private items, use the script <code>gdrive_download.py</code> with <code>--browser chrome</code>.
       Very large files may show a Google warning page: click "Download anyway".
     </p>
   </section>
@@ -267,7 +267,7 @@
     showError('');
     results.hidden = true;
     submitBtn.disabled = true;
-    setStatus('Reading the folder. Large folders can take a minute…');
+    setStatus('Reading the link. Large folders can take a minute…');
 
     try {
       const response = await fetch('/api/list', {
@@ -281,7 +281,7 @@
       files = data.files;
       const folders = new Set(files.map(f => f.folder).filter(Boolean));
       summaryEl.textContent = files.length + (files.length === 1 ? ' file' : ' files') +
-        ' in ' + folders.size + (folders.size === 1 ? ' folder' : ' folders');
+        (folders.size ? ' in ' + folders.size + (folders.size === 1 ? ' folder' : ' folders') : '');
       filterInput.value = '';
       render();
       results.hidden = false;

@@ -1,6 +1,6 @@
 # Google Drive folder downloader
 
-Download a full Google Drive folder, including all subfolders, with one command.
+Download a full Google Drive folder, including all subfolders, or one file, with one command.
 No clicking each file by hand.
 
 ## Website (easiest)
@@ -12,15 +12,16 @@ No clicking each file by hand.
    ```
 
 2. Open `http://localhost:3000` in your browser.
-3. Paste the Drive folder link and click **Get links**.
+3. Paste a Drive folder link or a file link and click **Get links**.
 
 You get a table of every file with its folder, a **Copy link** button, an **Open** button
 and a **Download** button. **Copy all links** and **Download CSV** export the whole list.
 
 ## Script
 
-1. In Google Drive, open the course folder. Copy the address from the browser. It looks like:
-   `https://drive.google.com/drive/folders/XXXXXXXXXXXX`
+1. In Google Drive, open the course folder or the file. Copy the address from the browser. It looks like:
+   `https://drive.google.com/drive/folders/XXXXXXXXXXXX` or
+   `https://drive.google.com/file/d/XXXXXXXXXXXX/view`
 2. Run the script with that link (Python 3.10 or newer):
 
    ```
@@ -28,6 +29,7 @@ and a **Download** button. **Copy all links** and **Download CSV** export the wh
    ```
 
    The whole folder goes into the current directory, with the same folder names as on Drive.
+   A file link saves that one file.
 3. To choose where it goes:
 
    ```
@@ -43,7 +45,7 @@ The first run installs `gdown` (the download library) into a small private folde
   Finished files are skipped and partial files resume.
 - **Folder shared with a link:** the folder must be shared as "Anyone with the link"
   (Viewer is enough).
-- **Private folder (your own account has access):** add your browser name, for example
+- **Private folder or file (your own account has access):** add your browser name, for example
   `--browser chrome` (or `edge`, `firefox`, `brave`...). This reads your Google login
   cookie from that browser. Log in to Google in that browser first.
 - **Big courses:** Google may say "Too many users have viewed or downloaded this file".

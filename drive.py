@@ -5,23 +5,44 @@ import os
 import re
 import subprocess
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 VENV_DIR = Path.home() / ".gdrive_downloader_venv"
-FOLDER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,}$")
+ID_RE = re.compile(r"^[A-Za-z0-9_-]{10,}$")
+DOWNLOAD_URL = "https://drive.usercontent.google.com/download?id={id}&export=download&confirm=t"
 
 
-def folder_url(value: str) -> str | None:
-    """Return a folder URL from a link or a bare folder ID, or None if not a folder."""
+def drive_target(value: str) -> tuple[str, str, str] | None:
+    """Return (kind, url, id) for a Drive folder or file link, or None if it is neither.
+
+    kind is "folder" or "file". A bare ID is treated as a folder ID.
+    """
     value = value.strip()
-    if FOLDER_ID_RE.fullmatch(value):
-        return f"https://drive.google.com/drive/folders/{value}"
+    if ID_RE.fullmatch(value):
+        return "folder", f"https://drive.google.com/drive/folders/{value}", value
     if "drive.google.com" not in value:
         return None
-    match = re.search(r"/folders/([A-Za-z0-9_-]+)", value) or re.search(r"[?&]id=([A-Za-z0-9_-]+)", value)
+    match = re.search(r"/folders/([A-Za-z0-9_-]+)", value)
     if match:
-        return f"https://drive.google.com/drive/folders/{match.group(1)}"
+        return "folder", f"https://drive.google.com/drive/folders/{match.group(1)}", match.group(1)
+    match = re.search(r"/file/d/([A-Za-z0-9_-]+)", value) or re.search(r"[?&]id=([A-Za-z0-9_-]+)", value)
+    if match:
+        return "file", f"https://drive.google.com/file/d/{match.group(1)}/view", match.group(1)
     return None
+
+
+def file_name(file_id: str) -> str:
+    """Return the file name from Google, or "file" if Google does not say it."""
+    request = urllib.request.Request(DOWNLOAD_URL.format(id=file_id), method="HEAD")
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            disposition = response.headers.get("Content-Disposition", "")
+    except OSError:
+        return "file"
+    match = re.search(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)"?', disposition)
+    return urllib.parse.unquote(match.group(1)) if match else "file"
 
 
 def gdown_python() -> str:

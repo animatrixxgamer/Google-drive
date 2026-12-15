@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from drive import FOLDER_ID_RE, folder_url, gdown_python, list_files
+from drive import ID_RE, drive_target, file_name, gdown_python, list_files
 
 ROOT = Path(__file__).resolve().parent
 PORT = int(os.environ.get("PORT", "3000"))
@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/download":
             file_id = parse_qs(parsed.query).get("id", [""])[0]
-            if not FOLDER_ID_RE.fullmatch(file_id):
+            if not ID_RE.fullmatch(file_id):
                 self.send_json(400, {"error": "Bad file id."})
                 return
             self.send_response(302)
@@ -72,19 +72,21 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(400, {"error": "Bad request."})
             return
 
-        url = folder_url(str(data.get("link", "")))
-        if url is None:
+        target = drive_target(str(data.get("link", "")))
+        if target is None:
             self.send_json(
                 400,
                 {
-                    "error": "That is not a Google Drive folder link. Open the folder in your browser "
-                    "and copy the address. It looks like https://drive.google.com/drive/folders/XXXXXXXX"
+                    "error": "That is not a Google Drive folder or file link. Open it in your browser "
+                    "and copy the address. It looks like https://drive.google.com/drive/folders/XXXXXXXX "
+                    "or https://drive.google.com/file/d/XXXXXXXX/view"
                 },
             )
             return
+        kind, url, file_id = target
 
         try:
-            files = list_files(url)
+            files = [{"id": file_id, "path": file_name(file_id)}] if kind == "file" else list_files(url)
         except subprocess.TimeoutExpired:
             self.send_json(504, {"error": "Google Drive took too long to answer. Try again."})
             return
